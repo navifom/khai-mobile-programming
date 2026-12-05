@@ -1,0 +1,155 @@
+Робота з адаптерами. Створення проекту що дозволяє відображати дані з використанням Adapter.
+
+Зміст проекту:
+
+MainActivity.kt:
+
+package com.example.lab_5
+
+import androidx.appcompat.app.AppCompatActivity
+import android.os.Bundle
+import android.widget.Button
+import android.widget.EditText
+import androidx.recyclerview.widget.RecyclerView
+
+class MainActivity : AppCompatActivity() {
+
+    private val adapter by lazy { Adapter() }
+    private val bAdd by lazy { findViewById<Button>(R.id.bAdd) }
+    private val etNewElement by lazy { findViewById<EditText>(R.id.etNewElement) }
+    private val rvList by lazy { findViewById<RecyclerView>(R.id.rvList) }
+
+    private val list = mutableListOf<String>()
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_main)
+        initUI()
+    }
+
+    private fun initUI() {
+        rvList.adapter = adapter
+
+        bAdd.setOnClickListener {
+            list.add(etNewElement.text.toString())
+
+            adapter.submitList(list)
+            adapter.notifyDataSetChanged()
+        }
+    }
+}
+
+activity_main.xml:
+
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+xmlns:app="http://schemas.android.com/apk/res-auto"
+xmlns:tools="http://schemas.android.com/tools"
+android:layout_width="match_parent"
+android:layout_height="match_parent"
+tools:context=".MainActivity">
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/rvList"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginTop="16dp"
+        android:clipToPadding="false"
+        android:orientation="vertical"
+        android:paddingHorizontal="16dp"
+        android:paddingBottom="16dp"
+        app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
+        app:layout_constraintBottom_toTopOf="@id/bottom_guideline"
+        app:layout_constraintTop_toTopOf="parent"
+        app:reverseLayout="true"
+        app:stackFromEnd="true"
+        tools:listitem="@layout/list_item" />
+
+<androidx.constraintlayout.widget.Guideline
+    android:id="@+id/bottom_guideline"
+    android:layout_width="match_parent"
+    android:layout_height="0dp"
+    android:orientation="horizontal"
+    app:layout_constraintGuide_percent="0.8" />
+
+<EditText
+    android:id="@+id/etNewElement"
+    android:layout_width="0dp"
+    android:layout_height="wrap_content"
+    android:layout_marginStart="16dp"
+    android:hint="New element"
+    app:layout_constraintBottom_toBottomOf="parent"
+    app:layout_constraintStart_toStartOf="parent"
+    app:layout_constraintTop_toTopOf="@id/bottom_guideline"
+    app:layout_constraintWidth_percent="0.6" />
+
+<com.google.android.material.button.MaterialButton
+    android:id="@+id/bAdd"
+    android:layout_width="0dp"
+    android:layout_height="wrap_content"
+    android:layout_marginHorizontal="16dp"
+    android:text="Add"
+    app:layout_constraintBottom_toBottomOf="parent"
+    app:layout_constraintEnd_toEndOf="parent"
+    app:layout_constraintStart_toEndOf="@+id/etNewElement"
+    app:layout_constraintTop_toTopOf="@id/bottom_guideline" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>
+
+Adapter.kt:
+
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.TextView
+import androidx.recyclerview.widget.DiffUtil
+import androidx.recyclerview.widget.ListAdapter
+import androidx.recyclerview.widget.RecyclerView
+
+class Adapter : ListAdapter<String, Adapter.ViewHolder>(DIFF_CALLBACK) {
+
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
+        return ViewHolder(
+            LayoutInflater.from(parent.context).inflate(R.layout.list_item, parent, false)
+        )
+    }
+
+    override fun onBindViewHolder(holder: ViewHolder, position: Int) {
+        return holder.bind(getItem(position))
+    }
+
+    inner class ViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
+
+        private val textView by lazy { itemView.findViewById<TextView>(R.id.tvText) }
+
+        fun bind(element: String) {
+            textView.text = element
+        }
+    }
+
+    companion object {
+        private val DIFF_CALLBACK = object : DiffUtil.ItemCallback<String>() {
+            override fun areItemsTheSame(oldItem: String, newItem: String) = oldItem == newItem
+
+            override fun areContentsTheSame(oldItem: String, newItem: String) = oldItem == newItem
+        }
+    }
+}
+
+list_item.xml:
+
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content">
+
+    <TextView
+        android:id="@+id/tvText"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginVertical="8dp"
+        android:textColor="@color/black"
+        tools:text="Element" />
+
+</LinearLayout>

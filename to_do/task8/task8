@@ -1,0 +1,84 @@
+Робота з даними в Firebase. Збір та збереження даних в Firebase. Оновлення даних в режимі реального часу.
+
+MainActivity.kt:
+
+class MainActivity : AppCompatActivity() {
+    private val bAdd by lazy { findViewById<Button>(R.id.bAdd) }
+    private val tvObserveFirebase by lazy { findViewById<TextView>(R.id.tvObserveFirebase) }
+    private val etInput by lazy { findViewById<EditText>(R.id.etInput) }
+    private val reference by lazy {
+        FirebaseDatabase
+                .getInstance("https://*Your*firebasedatabase.app/")
+                .getReference("data")
+    }
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_main)
+        initUI()
+    }
+    private fun initUI() {
+        observeFirebaseValue()
+        bAdd.setOnClickListener {
+            addText()
+        }
+    }
+    private fun observeFirebaseValue() {
+        reference.addValueEventListener(object : ValueEventListener {
+            override fun onDataChange(dataSnapshot: DataSnapshot) {
+                val value = dataSnapshot.getValue(String::class.java)
+                tvObserveFirebase.text = "Firebase value is: $value"
+            }
+            override fun onCancelled(error: DatabaseError) {
+                tvObserveFirebase.text = error.message
+            }
+        })
+    }
+    private fun addText() {
+        reference.setValue(etInput.text.toString())
+    }
+}
+
+activity_main.xml:
+
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    tools:context=".MainActivity">
+
+    <TextView
+        android:id="@+id/tvObserveFirebase"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="16dp"
+        android:layout_marginTop="16dp" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_margin="16dp"
+        android:orientation="horizontal">
+
+        <EditText
+            android:id="@+id/etInput"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="16dp"
+            android:layout_weight="1" />
+
+        <Button
+            android:id="@+id/bAdd"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Add" />
+    </LinearLayout>
+
+Детальний опис виконання наведений у практикумі, що розміщено в папці з навчально-методичними матеріалами.
+
+Зверніть увагу на те, що в рядку
+
+  .getInstance("https://*Your*firebasedatabase.app/")
+   замість "https://*Your*firebasedatabase.app/"
+    необхідно вказати посилання на Вашу створену базу даних (приклад у рисунку в додаткових иатеріалах)

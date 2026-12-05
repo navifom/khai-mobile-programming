@@ -1,0 +1,198 @@
+Розробка проекту, який формує список даних, що отримуються від датчика та оновлююється за допомогою адаптера.
+
+MainActivity.kt:
+
+import android.content.Context
+import android.hardware.Sensor
+import android.hardware.SensorEvent
+import android.hardware.SensorEventListener
+import android.hardware.SensorManager
+import androidx.appcompat.app.AppCompatActivity
+import android.os.Bundle
+import android.os.SystemClock
+import androidx.recyclerview.widget.RecyclerView
+
+class MainActivity : AppCompatActivity() {
+    private val adapter by lazy { Adapter() }
+    private val rvList by lazy { findViewById<RecyclerView>(R.id.rvList) }
+    private val list = mutableListOf<SensorData>()
+    private var sensorManager: SensorManager? = null
+    private var sensor: Sensor? = null
+    private val listener: SensorEventListener = object : SensorEventListener {
+        private var lastSubmitTime = 0L
+        override fun onAccuracyChanged(sensor: Sensor?, acc: Int) = Unit
+        override fun onSensorChanged(event: SensorEvent) {
+            val newSubmitTime = SystemClock.elapsedRealtime()
+            if (newSubmitTime - lastSubmitTime > 3_000L) {
+                list.add(SensorData(event.values[0], event.values[1], event.values[2]))
+                adapter.submitList(list)
+                adapter.notifyDataSetChanged()
+                lastSubmitTime = newSubmitTime
+            }
+        }
+    }
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_main)
+        initUI()
+        initSensor()
+    }
+    override fun onResume() {
+        super.onResume()
+        sensorManager?.registerListener(listener, sensor, SensorManager.SENSOR_DELAY_NORMAL)
+    }
+    override fun onPause() {
+        sensorManager?.unregisterListener(listener)
+        super.onPause()
+    }
+    private fun initUI() {
+        rvList.adapter = adapter
+    }
+    private fun initSensor() {
+        sensorManager = getSystemService(Context.SENSOR_SERVICE) as SensorManager
+
+        sensor = sensorManager?.getDefaultSensor(Sensor.TYPE_GRAVITY)
+    }
+}
+
+Adapter.kt:
+
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.TextView
+import androidx.recyclerview.widget.DiffUtil
+import androidx.recyclerview.widget.ListAdapter
+import androidx.recyclerview.widget.RecyclerView
+class Adapter : ListAdapter<SensorData, Adapter.ViewHolder>(DIFF_CALLBACK) {
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
+        return ViewHolder(
+            LayoutInflater.from(parent.context).inflate(R.layout.list_item, parent, false)
+        )
+    }
+    override fun onBindViewHolder(holder: ViewHolder, position: Int) {
+        return holder.bind(getItem(position))
+    }
+    inner class ViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
+        private val tvX by lazy { itemView.findViewById<TextView>(R.id.tvX) }
+        private val tvY by lazy { itemView.findViewById<TextView>(R.id.tvY) }
+        private val tvZ by lazy { itemView.findViewById<TextView>(R.id.tvZ) }
+        fun bind(element: SensorData) {
+            tvX.text = element.x.format(2)
+            tvY.text = element.y.format(2)
+            tvZ.text = element.z.format(2)
+        }
+    }
+    private fun Float.format(digits: Int) = "%.${digits}f".format(this)
+    companion object {
+        private val DIFF_CALLBACK = object : DiffUtil.ItemCallback<SensorData>() {
+            override fun areItemsTheSame(oldItem: SensorData, newItem: SensorData) =
+                oldItem == newItem
+
+            override fun areContentsTheSame(oldItem: SensorData, newItem: SensorData) =
+                oldItem == newItem
+        }
+    }
+}
+
+SensorData.kt:
+
+data class SensorData(val x: Float, val y: Float, val z: Float)
+
+activity_main.xml:
+
+<?xml version="1.0" encoding="utf-8"?>
+
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    tools:context=".MainActivity">
+
+    <LinearLayout
+        android:id="@+id/tvHeader"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="8dp"
+        android:orientation="horizontal"
+        app:layout_constraintTop_toTopOf="parent">
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:text="X"
+            android:textColor="@color/black"
+            android:textSize="16sp"
+            android:textStyle="bold" />
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:text="Y"
+            android:textColor="@color/black"
+            android:textSize="16sp"
+            android:textStyle="bold" />
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:text="Z"
+            android:textColor="@color/black"
+            android:textSize="16sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/rvList"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginTop="16dp"
+        android:clipToPadding="false"
+        android:orientation="vertical"
+        android:paddingBottom="16dp"
+        app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintTop_toTopOf="@id/tvHeader"
+        app:reverseLayout="true"
+        app:stackFromEnd="true"
+        tools:listitem="@layout/list_item" />
+</androidx.constraintlayout.widget.ConstraintLayout>
+
+list_item.xml:
+
+<?xml version="1.0" encoding="utf-8"?>
+
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginVertical="8dp"
+    android:orientation="horizontal">
+    <TextView
+        android:id="@+id/tvX"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:gravity="center"
+        android:textColor="@color/black"
+        tools:text="Element" />
+    <TextView
+        android:id="@+id/tvY"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:gravity="center"
+        android:textColor="@color/black"
+        tools:text="Element" />
+    <TextView
+        android:id="@+id/tvZ"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:gravity="center"
+        android:textColor="@color/black"
+        tools:text="Element" />
+</LinearLayout>
