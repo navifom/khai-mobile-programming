@@ -1,0 +1,8 @@
+<resources>
+    <string name="app_name">Lab8</string>
+    <string name="add">Add</string>
+    <string name="hint">Введіть значення</string>
+    <string name="firebase_database_url">https://YOUR-PROJECT-default-rtdb.europe-west1.firebasedatabase.app/</string>
+    <string name="value_format">Firebase value is: %1$s</string>
+    <string name="not_configured">Firebase не налаштовано: додайте app/google-services.json та вкажіть firebase_database_url у res/values/strings.xml</string>
+</resources>

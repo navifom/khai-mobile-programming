@@ -1,0 +1,7 @@
+<resources>
+    <string name="app_name">Lab3</string>
+    <string name="gyroscope">GYROSCOPE</string>
+    <string name="no_value">—</string>
+    <string name="show_sensors">Список датчиків</string>
+    <string name="no_sensors">Датчики не знайдено</string>
+</resources>

@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">Lab6</string>
+    <string name="no_sensor">Датчик гравітації відсутній на цьому пристрої</string>
+</resources>
