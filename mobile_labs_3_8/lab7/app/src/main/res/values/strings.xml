@@ -1,0 +1,15 @@
+<resources>
+    <string name="app_name">Lab7</string>
+    <string name="enter_id">Enter Id</string>
+    <string name="enter_name">Enter Name</string>
+    <string name="hint_id">id</string>
+    <string name="hint_name">name</string>
+    <string name="your_id">Your Id</string>
+    <string name="your_name">Your Name</string>
+    <string name="save">Save</string>
+    <string name="view">View</string>
+    <string name="clear">Clear</string>
+    <string name="error_id">Введіть ціле число</string>
+    <string name="saved">Дані збережено</string>
+    <string name="cleared">Дані видалено</string>
+</resources>
